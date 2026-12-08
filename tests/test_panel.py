@@ -30,3 +30,12 @@ def test_config_roundtrip_keeps_unicode(client):
     cfg = {"channel": "test", "commands": {"привет": "Здравствуйте!"}}
     assert client.post("/save", json=cfg).get_json() == {"ok": True}
     assert client.get("/config").get_json() == cfg
+
+
+def test_another_site_cannot_overwrite_the_bot_token_or_read_it(client, tmp_path):
+    evil = {"Origin": "https://evil.example", "Sec-Fetch-Site": "cross-site", "Sec-Fetch-Mode": "no-cors"}
+    r = client.post("/save", data='{"bot_token": "oauth:attacker"}', content_type="text/plain", headers=evil)
+    assert r.status_code == 403
+    assert not (tmp_path / "config.json").exists()
+    assert client.get("/config", headers={"Host": "evil.example:5005"}).status_code == 403   # DNS rebinding
+    assert client.post("/start", headers=evil).status_code == 403
