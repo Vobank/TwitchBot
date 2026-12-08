@@ -67,7 +67,8 @@ class Bot(commands.Bot):
         try:
             return await asyncio.to_thread(_do)
         except Exception as e:
-            log(f"Helix get_id ошибка: {e}"); return None
+            log(f"Helix get_id ошибка: {e}")
+            return None
 
     async def timeout_user(self, user_id, seconds, reason=""):
         def _do():
@@ -146,7 +147,8 @@ class Bot(commands.Bot):
             low = text.lower()
             for w in m.get("banned_words", []):
                 if w and w.lower() in low:
-                    violation = "запрещённое слово"; break
+                    violation = "запрещённое слово"
+                    break
 
         # ссылки
         if not violation and m.get("block_links") and LINK_RE.search(text):
@@ -211,22 +213,31 @@ class Bot(commands.Bot):
         # модерские
         if is_mod:
             if cmd in ("addcom", "добавь") and len(args) >= 2:
-                CFG["commands"][args[0].lstrip("!").lower()] = " ".join(args[1:]); save_config(CFG)
-                await ch.send(f"Команда !{args[0].lstrip('!')} добавлена."); return
+                CFG["commands"][args[0].lstrip("!").lower()] = " ".join(args[1:])
+                save_config(CFG)
+                await ch.send(f"Команда !{args[0].lstrip('!')} добавлена.")
+                return
             if cmd in ("delcom", "удали") and args:
-                CFG["commands"].pop(args[0].lstrip("!").lower(), None); save_config(CFG)
-                await ch.send(f"Команда !{args[0].lstrip('!')} удалена."); return
+                CFG["commands"].pop(args[0].lstrip("!").lower(), None)
+                save_config(CFG)
+                await ch.send(f"Команда !{args[0].lstrip('!')} удалена.")
+                return
             if cmd == "permit" and args:
                 self.permits[args[0].lstrip("@").lower()] = time.time() + 60
-                await ch.send(f"@{args[0].lstrip('@')} — можно кинуть ссылку (60 сек)."); return
+                await ch.send(f"@{args[0].lstrip('@')} — можно кинуть ссылку (60 сек).")
+                return
             if cmd in ("бан", "ban") and args:
                 uid = await self.helix_get_id(args[0].lstrip("@").lower())
-                if uid: await self.timeout_user(uid, 0, "бан модератором"); await ch.send(f"Забанен {args[0]}.")
+                if uid:
+                    await self.timeout_user(uid, 0, "бан модератором")
+                    await ch.send(f"Забанен {args[0]}.")
                 return
             if cmd in ("мут", "timeout") and args:
                 secs = int(args[1]) if len(args) > 1 and args[1].isdigit() else 300
                 uid = await self.helix_get_id(args[0].lstrip("@").lower())
-                if uid: await self.timeout_user(uid, secs, "мут модератором"); await ch.send(f"Тайм-аут {args[0]} на {secs} сек.")
+                if uid:
+                    await self.timeout_user(uid, secs, "мут модератором")
+                    await ch.send(f"Тайм-аут {args[0]} на {secs} сек.")
                 return
 
         # пользовательские
@@ -269,7 +280,8 @@ class Bot(commands.Bot):
             if ch:
                 msgs = t["messages"]
                 try:
-                    await ch.send(msgs[idx % len(msgs)]); idx += 1
+                    await ch.send(msgs[idx % len(msgs)])
+                    idx += 1
                 except Exception:
                     pass
 
