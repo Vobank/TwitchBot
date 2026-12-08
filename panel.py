@@ -19,6 +19,9 @@ CONFIG_FILE = os.path.join(BASE, "config.json")
 PYTHON = sys.executable
 
 app = Flask(__name__)
+import localguard  # noqa: E402  (refuses other web sites: CSRF and DNS rebinding)
+
+localguard.install(app)
 
 bot_proc = None
 log_lines = collections.deque(maxlen=400)
